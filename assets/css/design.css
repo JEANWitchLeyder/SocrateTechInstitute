@@ -645,13 +645,6 @@ border-radius: 25px;
 
 
 
-
-
-
-
-
-
-
 .campus-grid-item img {
   width: 100%;
   height: 100%;
@@ -856,12 +849,6 @@ width: 100%;
 row-gap: 30px;
 column-gap: 230px;
 }
-
-
-
-
-
-
 
 
 .ourpartners-element{
@@ -1813,7 +1800,7 @@ cursor: pointer;
 color: #071426;
 }
 
-/*OVERVIEW CARDS*/
+/*overview cards*/
 
 .dashboard-card-outer-container {
 display: flex;
@@ -2424,6 +2411,130 @@ margin-top: 0;
 .button-container button:not(:last-child) {
 margin-right: 5px !important;
 }
+/*Dashboard Announcement system(admindash)*/
+
+
+ 
+.dashboard-content-outer-container{
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  padding: var(--spacing-lg);
+}
+
+
+.announcement-system{
+  width: 100%;
+  min-height: 500px;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.announcement-tab-content {
+  display: none;
+}
+
+.announcement-tab-content.announcement-tab-content-active {
+  display: block;
+}
+
+.announcement-tab-button-container button{
+  background: none !important;
+  color: white;
+}
+
+.announcement-tab-button-container button:nth-child(1){
+  margin-right: 10px;
+}
+
+.announcement-tab-button-container{
+  padding: 8px 15px;
+}
+
+.announcement-form-container{
+ 
+  display: grid;
+  grid-template-columns: repeat(4,200px);
+ 
+  width: 90%;
+  padding: 40px 80px;
+  gap: 0;
+}
+.announcement-form-container input, 
+.announcement-form-container select,
+.announcement-form-container select option{
+  width: 100%;
+  height: 40px;
+}
+
+.announcement-form-container input, 
+.announcement-form-container textarea{
+  padding-left: 10px;
+  font-size: 16px;
+  
+}
+
+.announcement-form-container textarea{
+  height: 150px;
+  padding-top: 10px;
+}
+.announcement-button{
+  color: white !important;
+  background-color: #071322 !important;
+  
+}
+.announcement-left-part{
+  
+  grid-column: 1/3;
+  display: grid;
+  
+}
+.announcement-select-container{
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  width: 100%;
+  background-color: white;
+  margin-top: 0;
+  gap: 10px; 
+}
+.announcement-select-container select:nth-child(1),
+.announcement-select-container select:nth-child(2){
+  display: inline-block;
+  grid-column: span 1;
+}
+
+
+
+.announcement-right-part{
+
+grid-column: 1/3;
+
+display: flex;
+flex-direction: column;
+gap: 10px;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /*Modals*/
 .modal-form-container input,

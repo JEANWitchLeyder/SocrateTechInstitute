@@ -37,9 +37,10 @@ class AuthController
                 return ['success' => false, 'error' => 'Invalid role for this user'];
             }
 
-            $_SESSION['username']  = $username;
+            $_SESSION['user_id']   = (int)($result['user_id'] ?? 0);
+            $_SESSION['username']  = (string)($result['username'] ?? '');
+            $_SESSION['role']      = (string)($result['role'] ?? '');
             $_SESSION['logged_in'] = true;
-            $_SESSION['role']      = $role;
 
             header('Location: ' . $routes[$role]);
             exit;
@@ -75,9 +76,10 @@ class AuthController
                 return ['success' => false, 'error' => 'Invalid role for this user'];
             }
 
-            $_SESSION['username']  = $username;
+            $_SESSION['user_id']   = (int)($result['user_id'] ?? 0);
+            $_SESSION['username']  = (string)($result['username'] ?? '');
+            $_SESSION['role']      = (string)($result['role'] ?? '');
             $_SESSION['logged_in'] = true;
-            $_SESSION['role']      = $role;
 
             header('Location: ' . $routes[$role]);
             exit;

@@ -507,3 +507,70 @@ INSERT INTO question_answers (class_id, category_id, question_text, optionA, opt
 (1, 4, 'Which color is the sky on a clear day?', 'Green', 'Blue', 'Red', 'Yellow'),
 (1, 4, 'How many legs does a human have?', '1', '2', '3', '4');
 
+-- annoucement_system
+USE socrate_tech_institute;
+
+CREATE TABLE IF NOT EXISTS target(
+ target_id INT AUTO_INCREMENT PRIMARY KEY,
+ target_content TEXT
+ )ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE target
+modify target_content varchar(255);
+
+INSERT INTO target(target_content) 
+VALUES('By Class'),
+('By Section'),
+('By Specific user'),
+('By Groups');
+
+CREATE TABLE announcement_category(annoucement_category_id INT AUTO_INCREMENT PRIMARY KEY,announcement_category VARCHAR(255));
+
+ALTER TABLE annoucement_category
+RENAME TO announcement_category;
+
+INSERT INTO announcement_category(announcement_category)
+VALUES('General'),
+	('Exam'),
+    ('Meeting'),
+    ('Payment'),
+    ('Emergency'),
+    ('Event'),
+    ('Homework'),
+    ('Admission');
+
+CREATE TABLE announcement(
+annoucement_id INT AUTO_INCREMENT PRIMARY KEY,
+title VARCHAR(255) NOT NULL,
+content TEXT NOT NULL,
+category_id INT,
+sender_user_id INT, -- I'll retrieve the user email and user type via this idea
+publish_at DATETIME NOT NULL,
+expire_at DATETIME NULL,
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+CONSTRAINT fk_user_id FOREIGN KEY(sender_user_id) REFERENCES users(user_id),
+CONSTRAINT fk_ann_category FOREIGN KEY(category_id) REFERENCES announcement_category(annoucement_category_id) 
+);
+
+
+DROP TABLE announcement;
+
+CREATE TABLE IF NOT EXISTS announcement_targets(
+announcement_target_id INT AUTO_INCREMENT PRIMARY KEY,
+announcement_id INT,
+target_type_id INT,
+target_value_id INT,
+
+CONSTRAINT fk_tg_id FOREIGN KEY (target_type_id) REFERENCES target(target_id)
+);
+
+CREATE TABLE announcement_files(
+file_id INT AUTO_INCREMENT PRIMARY KEY,
+announcement_id INT,
+file_name VARCHAR(100) NOT NULL,
+file_path VARCHAR(255) NOT NULL, 
+file_type VARCHAR(50) NOT NULL,
+
+CONSTRAINT fk_ann_id FOREIGN KEY (announcement_id) REFERENCES announcement(annoucement_id)
+);

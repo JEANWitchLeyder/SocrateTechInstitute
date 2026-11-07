@@ -15,11 +15,6 @@ closeIcon.addEventListener('click', ()=>{
 });
 /*Tab UI */
 
-
-
-
-
-
 /*Modals Register and Login
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -25,8 +25,8 @@ require_once __DIR__ . '/header.php';
             <a class="accueil" href="index.php">Accueil</a>
             <a class="filières">Classes</a>
             <a class="about" href="about.php">À Propos</a>
-            <a href="admission/application.php"><button class="button postuler" type="submit">Apply</button></a>
-            <a class="" href="admission/application.php">Inscription</a>
+            <a href="src/admission/application.php"><button class="button postuler" type="submit">Apply</button></a>
+            <a class="" href="src/admission/application.php">Inscription</a>
         </div>  
 
         <div class="nav-right">

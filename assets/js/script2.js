@@ -452,3 +452,5 @@ function initPerformanceChart() {
 
   new ApexCharts(el, options).render();
 }
+
+//Tab for Announcement

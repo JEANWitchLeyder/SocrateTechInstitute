@@ -1,0 +1,13 @@
+# Database credentials
+/src/Core/config/config.php
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local operating system files
+.DS_Store
+
+# Large local archives
+/assets.zip

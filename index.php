@@ -588,19 +588,7 @@ $error = '';
     </footer>
   </section>
 
-  
-  
 
-
-
-
-
-
-
- 
-
-
-  
       <script>
 document.addEventListener("DOMContentLoaded", () => {
   const tabButtons = document.querySelectorAll(".tabs-buttons");

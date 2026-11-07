@@ -1,7 +1,12 @@
-<?php
+
+ <?php
+
+/*
 require_once __DIR__ . '/../database/database.php';
 require_once __DIR__ . '/../partials/header.php';
 require_once __DIR__ . '/../partials/applicationheader.php';
+
+
 
 $last_name = $first_name = $date_of_birth = $sex = $birthplace =
 $phone = $email = $address = $last_class = $last_school = $modern_course = "";
@@ -201,6 +206,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+    */
 ?>
 
 <main>
@@ -438,4 +444,3 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js" integrity="sha384-7qAoOXltbVP82dhxHAUje59V5r2YsVfBafyUDxEdApLPmcdhBPg1DKg1ERo0BZlK" crossorigin="anonymous"></script>
 </body>
 </html>
-```0

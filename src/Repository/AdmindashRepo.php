@@ -6,7 +6,11 @@ namespace Repository;
 require_once __DIR__ . '/../Core/database/Database.php';
 
 use database\Database;
+
+//use PDOException; if i didn't use backslash before PDOException , i should use this 
+
 use PDO;
+use PDOException;
 
 final class AdmindashRepo
 {
@@ -17,8 +21,7 @@ final class AdmindashRepo
         $db = new Database();
         $this->conn = $db->getConnection();
     }
-     
-
+    
     // UI cards
 
     public function count_table(string $key): int
@@ -304,7 +307,7 @@ final class AdmindashRepo
     }
 
     //Time slots , Schedule
-    public function list_days_repo(): array
+    public function list_times_repo(): array
 {
     $sql_query = "
         SELECT time_id, start_time, end_time
@@ -474,4 +477,268 @@ public function delete_schedule_cell_repo(int $class_id, int $time_id, int $day_
             return false;
         }
     }
+
+
+    //Announcement system
+
+    public function create_announcement_repo(array $payload): int|false
+    {
+        $sql = "INSERT INTO announcement
+                (title, content, category_id, sender_user_id, publish_at, expire_at, created_at)
+                VALUES
+                (:title, :content, :category_id, :sender_user_id, :publish_at, :expire_at, :created_at)";
+    
+        try {
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bindValue(':title', (string)$payload['title'], PDO::PARAM_STR);
+            $stmt->bindValue(':content', (string)$payload['content'], PDO::PARAM_STR);
+            $stmt->bindValue(':category_id', (int)$payload['category_id'], PDO::PARAM_INT);
+            $stmt->bindValue(':sender_user_id', (int)$payload['sender_user_id'], PDO::PARAM_INT);
+            $stmt->bindValue(':publish_at', (string)$payload['publish_at'], PDO::PARAM_STR);
+            $stmt->bindValue(':expire_at',$payload['expire_at'] !== '' ? (string)$payload['expire_at'] : null,$payload['expire_at'] !== '' ? PDO::PARAM_STR : PDO::PARAM_NULL
+            );
+            $stmt->bindValue(':created_at', (string)$payload['created_at'], PDO::PARAM_STR);
+    
+            $stmt->execute();
+    
+            return (int)$this->conn->lastInsertId();
+        } catch (\PDOException $e) {
+            die('DB Error: ' . $e->getMessage());
+        }
+     }
+
+     public function announcement_category(string $announcement_category){
+     $sql = "INSERT INTO announcement_category(announcement_category) 
+        VALUES(:announcement_category)";
+     try{
+     $stmt = $this->conn->prepare($sql);
+     $stmt->bindValue(':announcement_category', $announcement_category, PDO::PARAM_STR);
+     
+     $stmt->execute();
+     }catch (\PDOException $e) {
+        die('DB Error: ' . $e->getMessage());
+    }
 }
+
+     public function create_announcement_file_repo(array $payload): bool
+      {
+       $sql = "INSERT INTO announcement_files
+            (announcement_id, file_name, file_path, file_type)
+            VALUES
+            (:announcement_id, :file_name, :file_path, :file_type)";
+
+    try {
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(':announcement_id', (int)$payload['announcement_id'], PDO::PARAM_INT);
+        $stmt->bindValue(':file_name', (string)$payload['file_name'], PDO::PARAM_STR);
+        $stmt->bindValue(':file_path', (string)$payload['file_path'], PDO::PARAM_STR);
+        $stmt->bindValue(':file_type', (string)$payload['file_type'], PDO::PARAM_STR);
+
+        return $stmt->execute();
+    } catch (\PDOException $e) {
+        die('DB Error: ' . $e->getMessage());
+    }
+    }
+
+public function create_announcement_target_repo(array $payload): int|false
+     {
+      $sql = "INSERT INTO announcement_targets
+            (announcement_id, target_type_id, scope_mode)
+            VALUES
+            (:announcement_id, :target_type_id, :scope_mode)";
+
+      try {
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(':announcement_id', (int)$payload['announcement_id'], PDO::PARAM_INT);
+        $stmt->bindValue(':target_type_id', (int)$payload['target_type_id'], PDO::PARAM_INT);
+        $stmt->bindValue(':scope_mode', (string)$payload['scope_mode'], PDO::PARAM_STR);
+
+        $stmt->execute();
+
+        return (int)$this->conn->lastInsertId();
+    } catch (\PDOException $e) {
+        die('DB Error: ' . $e->getMessage());
+    }
+}
+
+      public function create_announcement_target_item_repo(array $payload): bool
+      {
+        $sql = "INSERT INTO announcement_target_items
+            (announcement_target_id, item_type, item_value_id)
+            VALUES
+            (:announcement_target_id, :item_type, :item_value_id)";
+
+      try {
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(':announcement_target_id', (int)$payload['announcement_target_id'], PDO::PARAM_INT);
+        $stmt->bindValue(':item_type', (string)$payload['item_type'], PDO::PARAM_STR);
+        $stmt->bindValue(':item_value_id', (int)$payload['item_value_id'], PDO::PARAM_INT);
+
+        return $stmt->execute();
+      } catch (\PDOException $e) {
+        return false;
+       }
+      }
+
+       public function begin_transaction_repo(): void
+     {
+      $this->conn->beginTransaction();
+      }
+
+     public function commit_transaction_repo(): void
+      {
+       $this->conn->commit();
+      }
+
+      public function rollback_transaction_repo(): void
+      {
+       if ($this->conn->inTransaction()) {
+        $this->conn->rollBack();
+       }
+      }
+
+     public function create_announcement_recipient_repo(array $payload): bool
+     {
+      $sql = "INSERT INTO announcement_recipients
+            (announcement_id, recipient_type, recipient_user_id)
+            VALUES
+            (:announcement_id, :recipient_type, :recipient_user_id)";
+
+     try {
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(':announcement_id', (int)$payload['announcement_id'], PDO::PARAM_INT);
+        $stmt->bindValue(':recipient_type', (string)$payload['recipient_type'], PDO::PARAM_STR);
+        $stmt->bindValue(':recipient_user_id', (int)$payload['recipient_user_id'], PDO::PARAM_INT);
+
+        return $stmt->execute();
+     } catch (\PDOException $e) {
+        die('DB Error: ' . $e->getMessage());
+    }
+     }
+
+   public function list_all_class_ids_repo(): array
+   {
+    $sql = "SELECT class_id FROM classes ORDER BY class_id ASC";
+
+    try {
+        $stmt = $this->conn->query($sql);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($r) => (int)$r['class_id'], $rows);
+    } catch (\PDOException $e) {
+        return [];
+    }
+}
+public function student_ids_by_class_ids_repo(array $class_ids): array
+{
+    if (empty($class_ids)) {
+        return [];
+    }
+
+    $placeholders = implode(',', array_fill(0, count($class_ids), '?'));
+    $sql = "SELECT student_id FROM students WHERE class_id IN ($placeholders)";
+
+    try {
+        $stmt = $this->conn->prepare($sql);
+        foreach ($class_ids as $index => $class_id) {
+            $stmt->bindValue($index + 1, (int)$class_id, PDO::PARAM_INT);
+        }
+        $stmt->execute();
+
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return array_map(fn($r) => (int)$r['student_id'], $rows);
+    }catch (\PDOException $e) {
+        die('DB Error: ' . $e->getMessage());
+    }
+}
+
+public function recipient_rows_by_group_id_repo(int $group_id): array
+{
+    try {
+        return match ($group_id) {
+            1 => $this->fetch_recipient_rows_from_table('parents', 'parent_id', 'parent'),
+            2 => $this->fetch_recipient_rows_from_table('students', 'student_id', 'student'),
+            3 => $this->fetch_recipient_rows_from_table('teachers', 'teacher_id', 'teacher'),
+            4 => $this->fetch_recipient_rows_from_table('admins', 'admin_id', 'admin'),
+            5 => array_merge(
+                $this->fetch_recipient_rows_from_table('parents', 'parent_id', 'parent'),
+                $this->fetch_recipient_rows_from_table('students', 'student_id', 'student'),
+                $this->fetch_recipient_rows_from_table('teachers', 'teacher_id', 'teacher'),
+                $this->fetch_recipient_rows_from_table('admins', 'admin_id', 'admin')
+            ),
+            default => []
+        };
+    } catch (\PDOException $e) {
+        die('DB Error: ' . $e->getMessage());
+    }
+}
+
+private function fetch_recipient_rows_from_table(string $table, string $id_column, string $type): array
+{
+    $sql = "SELECT {$id_column} AS recipient_user_id FROM {$table}";
+    $stmt = $this->conn->query($sql);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    return array_map(function ($row) use ($type) {
+        return [
+            'recipient_type'    => $type,
+            'recipient_user_id' => (int)$row['recipient_user_id'],
+        ];
+    }, $rows);
+}
+
+public function list_targets_repo(): array
+{
+    $sql = "SELECT target_id, target_content
+            FROM target
+            ORDER BY target_id ASC";
+
+    try {
+        $stmt = $this->conn->query($sql);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }catch (\PDOException $e) {
+        die('DB Error: ' . $e->getMessage());
+    }
+}
+
+public function list_announcement_categories_repo(): array
+{
+    $sql = "SELECT announcement_category_id, announcement_category
+            FROM announcement_category
+            ORDER BY announcement_category_id ASC";
+
+    try {
+        $stmt = $this->conn->query($sql);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    } catch (\PDOException $e) {
+        die($e->getMessage());
+    }
+}
+public function list_announcements_repo(int $limit = 25): array
+{
+    $sql = "SELECT
+                a.announcement_id,
+                a.title,
+                a.content,
+                u.email AS sender_email,
+                a.publish_at,
+                a.expire_at
+            FROM announcement a
+            INNER JOIN users u
+                ON u.user_id = a.sender_user_id
+            ORDER BY a.created_at DESC
+            LIMIT :limit";
+
+    try {
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    } catch (\PDOException $e) {
+        die('DB Error: ' . $e->getMessage());
+    }
+}
+
+}
+

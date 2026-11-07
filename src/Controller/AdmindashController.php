@@ -22,14 +22,16 @@ final class AdmindashController
         return $this->service->build_dashboard_viewmodel_service($selected_class_name);
     }
 
+
     public function handle_post_actions_controller(): array
     {
+
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
             return ['success' => true, 'message' => '', 'errors' => []];
         }
 
         $action_name = (string)($_POST['action'] ?? '');
-
+        
         if ($action_name === 'create_course') {
             $service_result = $this->service->create_course_service($_POST);
             $is_success = (bool)($service_result['success'] ?? false);
@@ -133,6 +135,17 @@ final class AdmindashController
             ];
         }
 
-        return ['success' => false, 'message' => '', 'errors' => ['Unknown action']];
+        if ($action_name === 'create_announcement') {
+            $service_result = $this->service->create_announcement_service($_POST, $_FILES);
+            $is_success = (bool)($service_result['success'] ?? false);
+        
+            return [
+                'success' => $is_success,
+                'message' => $is_success ? 'Announcement created.' : '',
+                'errors'  => (array)($service_result['errors'] ?? []),
+            ];
+        }
+
+        return ['success' => true, 'message' => '', 'errors' => []];
     }
 }
